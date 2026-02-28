@@ -1,0 +1,15 @@
+name: sql-semiconductor-throughput
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pandas
+  - numpy
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - sqlalchemy
+  - psycopg2
+  - pip
+  - pip:
+      - python-dotenv
