@@ -1,0 +1,50 @@
+source_file,source_column,target_table,target_column,transform_rule,notes
+machines.csv,machine_id,tools,tool_name,Direct map,"Machine ID used as human-readable tool identifier"
+machines.csv,tool_type,tools,tool_type,Direct map,""
+machines.csv,location,tools,area,Direct map,""
+machines.csv,status,tools,is_active,Normalize to boolean,"Active/Inactive mapped to TRUE/FALSE"
+machines.csv,install_date,tools,created_at,Ignore,"Tool creation timestamp handled by schema default"
+
+operators.csv,first_name,operators,operator_name,Concatenate with last_name,"first_name || ' ' || last_name"
+operators.csv,last_name,operators,operator_name,Concatenate with first_name,""
+operators.csv,shift,operators,team,Direct map,"Temporary; shifts seeded separately"
+operators.csv,certification_level,operators,role,Direct map,"Used as role proxy in v1"
+operators.csv,operator_id,operators,operator_id,Ignore,"Surrogate key generated in schema"
+
+operators.csv,shift,shifts,shift_name,Distinct values,"Seed Day/Night shifts"
+operators.csv,shift,shifts,start_time,Derived,"TODO: define shift start times"
+operators.csv,shift,shifts,end_time,Derived,"TODO: define shift end times"
+
+downtime_events.csv,machine_id,downtime_events,tool_id,Lookup via tools.tool_name,""
+downtime_events.csv,reason_code,downtime_events,fault_code,Direct map,"Seeds fault_codes table"
+downtime_events.csv,date,downtime_events,downtime_start_ts,Cast to timestamp,""
+downtime_events.csv,downtime_seconds,downtime_events,downtime_end_ts,Add interval to start_ts,"date + downtime_seconds"
+downtime_events.csv,event_id,downtime_events,downtime_event_id,Ignore,"Surrogate key generated in schema"
+
+downtime_events.csv,reason_code,fault_codes,fault_code,Distinct values,"Seed fault code dimension"
+downtime_events.csv,reason_code,fault_codes,fault_category,Static value,"Set to 'UNCLASSIFIED' in v1"
+downtime_events.csv,reason_code,fault_codes,fault_desc,Null,"Populate later if needed"
+
+tool_time.csv,machine_id,tool_throughput,tool_id,Lookup via tools.tool_name,""
+tool_time.csv,date,tool_throughput,shift_date,Cast to date,"Daily aggregate"
+tool_time.csv,available_seconds,tool_throughput,run_time_min,Divide by 60,""
+tool_time.csv,downtime_seconds,tool_throughput,down_time_min,Divide by 60,"Idle time not inferable"
+tool_time.csv,,tool_throughput,idle_time_min,Set NULL,"Derived later if needed"
+
+throughput_v2.csv,lot_id,lot_history,lot_id,Direct map,""
+throughput_v2.csv,machine_id,lot_history,tool_id,Lookup via tools.tool_name,""
+throughput_v2.csv,step_name,lot_history,process_step,Direct map,""
+throughput_v2.csv,start_ts,lot_history,move_in_ts,Cast to timestamp,""
+throughput_v2.csv,end_ts,lot_history,move_out_ts,Cast to timestamp,"duration_seconds should equal end_ts-start_ts"
+throughput_v2.csv,duration_seconds,lot_history,,Validate,"Optional validation vs timestamps"
+throughput_v2.csv,result,lot_history,,Ignore,"Result can be kept as a separate field in v1.1 if needed"
+
+throughput_v2.csv,step_name,recipes,recipe_name,Distinct values,"Treat step_name as recipe in v1"
+throughput_v2.csv,step_name,recipes,process_step,Direct map,""
+
+lots.csv,lot_id,lot_history,lot_id,Direct map,"Lot-level anchor record (may duplicate lot_id with step-level records)"
+lots.csv,machine_id,lot_history,tool_id,Lookup via tools.tool_name,""
+lots.csv,start_time,lot_history,move_in_ts,Cast to timestamp,"Primary time anchor"
+lots.csv,end_time,lot_history,move_out_ts,Cast to timestamp,"Primary time anchor"
+lots.csv,operator_id,lot_history,,Ignore,"Operator attribution deferred to v1.1"
+lots.csv,status,lot_history,,Ignore,"Status not required for cycle-time analysis"

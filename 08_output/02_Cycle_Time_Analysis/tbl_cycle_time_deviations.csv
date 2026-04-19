@@ -1,0 +1,1 @@
+log_id,lot_id,machine_id,step_name,duration_seconds,result,mean_cycle_time_sec,std_cycle_time_sec,deviation_sec

@@ -47,6 +47,22 @@ The goal is to identify operational bottlenecks, quantify performance variabilit
 
 ---
 
+## ETL GAP2 Pre-Flight Decisions
+
+- Raw data source-of-truth: `01_Data/01_Raw_Data`
+- Target schema: `fab`
+- Run method: `psql` execution scripts
+- Staging reload strategy: `TRUNCATE + reload`
+
+**Notes**
+
+- Raw CSV files are treated as immutable inputs.
+- All core tables will live in the `fab` schema.
+- ETL runs are executed via psql scripts for reproducibility.
+- Staging loads are rerunnable by truncating staging tables before reload.
+
+---
+
 ## Data Sources
 
 Synthetic datasets representing:
